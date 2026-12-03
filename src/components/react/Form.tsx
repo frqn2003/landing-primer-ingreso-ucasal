@@ -64,8 +64,6 @@ function cargarCssTelefono() {
     return promesaCssTelefono
 }
 
-/* Campo de prueba: Lic. en Higiene y Seguridad (138) y Corredor Inmobiliario (244). */
-const CODCARS_MEDIO_CONTACTO = ['138', '244', '46', '323', '96']
 const MEDIOS_CONTACTO = ['Llamada', 'Whatsapp', 'Mail']
 
 function normalizar(texto: string) {
@@ -195,6 +193,14 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
         if (modos.length > 1) return 'Presencial | Online'
         return modos.includes(7) ? (esHome ? 'Home' : 'Online') : 'Presencial'
     }
+
+    /* Badges de la tarjeta: si la carrera trae `modalidadesDetalle` (p. ej.
+       Artes Musicales: presencial y presencial mediada por tecnología) se
+       muestra uno por cada detalle en vez de la etiqueta genérica. */
+    const etiquetasModalidad = (carrera?: CarreraFormulario) =>
+        carrera?.modalidadesDetalle?.length
+            ? carrera.modalidadesDetalle
+            : [etiquetaModalidad(carrera?.modalidad)]
 
     /* En la landing online se listan solo las carreras que se venden online */
     const carrerasDisponibles = modosDisponibles
@@ -338,7 +344,7 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
     ])
 
     const localidadHabilitada = !!codcar && !!modalidad
-    const labelModalidad = etiquetaModalidad(carreraSeleccionadaLocal?.modalidad)
+    const labelsModalidad = etiquetasModalidad(carreraSeleccionadaLocal)
     const modosPosibles = (modos.length > 0
         ? modos.map((m: any) => m.modalidad)
         : (modosDisponibles ?? [])
@@ -416,7 +422,7 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
                 que recibir necesita su propio input, aunque el control visible
                 sea un botón. Ojo con los `name`: el CRM espera "modo", no
                 "cbx_modo" (eso era el id del viejo <select>). */}
-            <input type="hidden" value={modoEnviado === '7' ? '103' : '4'} name="id_origen" />
+            <input type="hidden" value={esHome ? '937' : modoEnviado === '7' ? '103' : '4'} name="id_origen" />
             <input type="hidden" name="modo" value={modoEnviado} />
             <input type="hidden" name="cbx_provincia" value={idProvincia} />
             <input type="hidden" name="cbx_sede" value={esHome ? (idSede ? '500' : '') : idSedeReal} />
@@ -456,7 +462,11 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
                             <span className="text-xs text-gray-600">{carreraSeleccionadaLocal?.duracion}</span>
                         </span>
                         <div className="flex w-full flex-row items-center justify-end gap-2 sm:w-auto md:gap-6">
-                            <div className={`items-center h-full justify-end flex shrink-0 whitespace-nowrap text-xs border-gray-200 border rounded text-white py-1 px-2 ${(carreraSeleccionadaLocal?.modalidad.length ?? 0) > 1 ? 'bg-linear-to-r from-15% from-(--rojo-ucasal) to-(--azul-ucasal) to-70%' : carreraSeleccionadaLocal?.modalidad.includes(7) ? 'bg-(--azul-ucasal)' : 'bg-(--rojo-ucasal)'}`}>{labelModalidad}</div>
+                            <div className="flex flex-col items-end gap-1">
+                                {labelsModalidad.map((label) => (
+                                    <div key={label} className={`items-center justify-end flex shrink-0 whitespace-nowrap text-xs border-gray-200 border rounded text-white py-1 px-2 ${(carreraSeleccionadaLocal?.modalidad.length ?? 0) > 1 ? 'bg-linear-to-r from-15% from-(--rojo-ucasal) to-(--azul-ucasal) to-70%' : carreraSeleccionadaLocal?.modalidad.includes(7) ? 'bg-(--azul-ucasal)' : 'bg-(--rojo-ucasal)'}`}>{label}</div>
+                                ))}
+                            </div>
                             {/* En la subpágina de una carrera no se puede
                                 cambiar: la página ES esa carrera. */}
                             {!onSubPage && (
@@ -483,7 +493,7 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
                     <fieldset className="flex max-h-50 min-w-0 flex-col gap-2 overflow-y-auto rounded-lg border border-gray-300 bg-white p-2 text-black">
                         {carrerasDisponibles.map((carrera) => {
                             const value = carrera.codcar.toString()
-                            const labelModalidad = etiquetaModalidad(carrera.modalidad)
+                            const labelModalidad = etiquetasModalidad(carrera).join(' | ')
                             const modosCarrera = modosDeLaLanding(carrera.modalidad)
                             return (
                                 <div key={carrera.codcar} className='border-b border-gray-200 last:border-b-0 w-full'>
@@ -519,7 +529,15 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
             {/* 2 · CÓMO SE CURSA */}
             {onSubPage && modos.length == 1 ? 
                 <div className="border-b border-black/10 pb-4 mb-4 text-black tracking-normal uppercase text-sm">
-                    Esta carrera se cursa de forma <span className="text-(--azul-ucasal) font-bold underline underline-offset-1">{modos[0].modalidad === 7 ? (esHome ? 'home' : 'online') : 'presencial'}</span>
+                    Esta carrera se cursa de forma{' '}
+                    {carreraSeleccionadaLocal?.modalidadesDetalle?.length
+                        ? carreraSeleccionadaLocal.modalidadesDetalle.map((detalle, i, lista) => (
+                            <span key={detalle}>
+                                {i > 0 && (i === lista.length - 1 ? ' y ' : ', ')}
+                                <span className="text-(--azul-ucasal) font-bold underline underline-offset-1">{detalle}</span>
+                            </span>
+                        ))
+                        : <span className="text-(--azul-ucasal) font-bold underline underline-offset-1">{modos[0].modalidad === 7 ? (esHome ? 'home' : 'online') : 'presencial'}</span>}
                 </div>
             : (
                 <div className={`border-b border-black/10 pb-4 mb-4 transition-opacity ${codcar ? '' : 'opacity-50'}`}>
@@ -693,8 +711,7 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
                     </div>
                 )}
 
-                {CODCARS_MEDIO_CONTACTO.includes(String(codcar)) && (
-                    <fieldset className={`mt-3 ${!carreraCompleta ? 'pointer-events-none opacity-75' : ''}`}>
+                <fieldset className={`mt-3 ${!carreraCompleta ? 'pointer-events-none opacity-75' : ''}`}>
                         <legend className="text-xs font-bold text-(--azul-ucasal) tracking-wide uppercase mb-2">Medio de contacto</legend>
                         <input type="hidden" name="medio_contacto" value={mediosContacto.join(',')} />
                         <div className="flex flex-row flex-wrap gap-4">
@@ -715,7 +732,6 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
                             ))}
                         </div>
                     </fieldset>
-                )}
             </div>
 
             {todosCompletos && sectorCarrera && (

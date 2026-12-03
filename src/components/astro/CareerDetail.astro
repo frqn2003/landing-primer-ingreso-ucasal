@@ -362,7 +362,9 @@ const momentoIntermedio = intermedio
          de al explorador (que no existe en esta página). -->
         <ModalidadesPuerta
           modosCarrera={carrera.modalidad}
-          titulo={mixta
+          titulo={carrera.modalidadesDetalle?.length
+            ? `Cursá ${carrera.modalidadesDetalle.map((d) => d.toLowerCase()).join(" o ")}`
+            : mixta
             ? "Elegí cómo cursarla"
             : cursaOnline
               ? esHome ? "Cursá en Home" : "Cursá online"

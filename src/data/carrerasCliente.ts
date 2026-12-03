@@ -40,6 +40,8 @@ export interface CarreraFormulario {
     duracion: string;
     modalidad: number[];
     sector: number;
+    /** Si viene, reemplaza a la etiqueta genérica ("Presencial") en el badge y el resumen. */
+    modalidadesDetalle?: string[];
 }
 
 /* Genéricos y no `CarreraCliente & Record<string, unknown>`: las interfaces de
@@ -67,11 +69,12 @@ export function paraExplorador<T extends CarreraCliente>(
 export function paraFormulario<T extends CarreraFormulario>(
     carreras: T[],
 ): CarreraFormulario[] {
-    return carreras.map(({ codcar, nombre, duracion, modalidad, sector }) => ({
+    return carreras.map(({ codcar, nombre, duracion, modalidad, sector, modalidadesDetalle }) => ({
         codcar,
         nombre,
         duracion,
         modalidad,
         sector,
+        ...(modalidadesDetalle ? { modalidadesDetalle } : {}),
     }));
 }

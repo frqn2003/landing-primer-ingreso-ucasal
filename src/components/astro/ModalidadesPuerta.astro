@@ -220,6 +220,26 @@ const modalidades = todasLasModalidades.filter(
           detail: { code: Number(cta.dataset.codigo) },
         }),
       );
+
+      // En el detalle de carrera el destino (#contacto) es un aside sticky en
+      // escritorio: ya está en pantalla, así que el salto del ancla no mueve
+      // nada y el botón parece no hacer nada. En ese caso se lleva el foco al
+      // primer campo del formulario y se lo resalta.
+      const destino = document.querySelector<HTMLElement>(cta.getAttribute("href") ?? "");
+      if (!destino) return;
+      const caja = destino.getBoundingClientRect();
+      if (caja.top < 0 || caja.top > window.innerHeight * 0.5) return;
+      e.preventDefault();
+      destino.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), button:not([disabled])")
+        ?.focus({ preventScroll: true });
+      destino.animate(
+        [
+          { transform: "scale(1)" },
+          { transform: "scale(1.02)" },
+          { transform: "scale(1)" },
+        ],
+        { duration: 500, easing: "ease-out" },
+      );
     });
   });
 </script>
