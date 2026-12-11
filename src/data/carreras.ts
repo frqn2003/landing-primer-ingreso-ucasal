@@ -5777,7 +5777,7 @@ const data = [
 
 
     },
-    {
+    /* {
         codcar: 372,
         sector: 3,
         slug: "tecnicatura-en-administracion-y-gestion-judicial",
@@ -5831,7 +5831,7 @@ const data = [
         },
 
 
-    },
+    }, */
     {
         codcar: 7,
         sector: 1,
