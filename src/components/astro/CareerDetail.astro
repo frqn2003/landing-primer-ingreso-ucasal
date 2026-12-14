@@ -13,13 +13,17 @@ import { getNombreModalidades, getNombreFacultad } from "../../lib/utils";
 import BeneficiosCartas from "./BeneficiosCartas.astro";
 import CardsEspeciales from "./CardsEspeciales.astro";
 import BeneficiosEspecificos from "./BeneficiosEspecificos.astro";
-import { beneficiosEspecificos, tarjetas } from "../../data/beneficiosEspecificos";
+import {
+  beneficiosEspecificos,
+  tarjetas,
+} from "../../data/beneficiosEspecificos";
 import ModalidadesPuerta from "./ModalidadesPuerta.astro";
 import Financiacion from "./Financiacion.astro";
 import Sedes from "./Sedes.astro";
 import Form from "../react/Form.tsx";
 import { paraFormulario } from "../../data/carrerasCliente";
 import { PromocionVigente } from "../react/Promocion.tsx";
+import Video from "./Video.astro";
 
 type PlanEstudios = { semestre: string; materias: string[] }[];
 
@@ -60,9 +64,21 @@ const listaCarrerasEspecificas = [16, 46, 26, 84, 11, 14];
 const tarjetasCarrera = listaCarrerasEspecificas.includes(carrera.codcar)
   ? tarjetas[carrera.codcar]
   : undefined;
-/* 
-const tarjetasCarrera: any[] = [] 
+/*
+const tarjetasCarrera: any[] = []
  */
+// Videos cuadrados que van después del perfil del egresado (public/videos).
+const videosPorCarrera: Record<number, string> = {
+  251: "251",
+  292: "292",
+  11: "11",
+  14: "14",
+  96: "96",
+  138: "138",
+  336: "336",
+  403: "403",
+};
+const videoCarrera = videosPorCarrera[carrera.codcar];
 const imagenes = import.meta.glob<ImageMetadata>(
   "../../assets/{encabezados,cards}/*.{webp,jpg,jpeg,png}",
   {
@@ -189,25 +205,15 @@ const momentoIntermedio = intermedio
           class="h-full w-full object-cover"
         />
       </picture>
-      <div
-        class="absolute inset-0 bg-linear-to-t from-black/85 via-black/45 to-black/35"
-      >
-      </div>
+      <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/45 to-black/35"></div>
     </div>
 
     <!-- Mismo velo de arriba que la home: la navbar transparente tiene que
              leerse sobre cualquier foto. -->
-    <div
-      class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/55 to-transparent lg:h-40"
-    >
-    </div>
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/55 to-transparent lg:h-40"></div>
 
-    <div
-      class="contenedor relative flex h-full w-full flex-col justify-end pb-16 pt-28 md:pb-24"
-    >
-      <p
-        class="hero-entra hero-entra-1 mt-8 text-xs font-bold uppercase tracking-[0.2em] text-white/80"
-      >
+    <div class="contenedor relative flex h-full w-full flex-col justify-end pb-16 pt-28 md:pb-24">
+      <p class="hero-entra hero-entra-1 mt-8 text-xs font-bold uppercase tracking-[0.2em] text-white/80">
         {facultad}
       </p>
 
@@ -218,93 +224,93 @@ const momentoIntermedio = intermedio
         {carrera.nombre}
       </h1>
 
-      <div
-        class="hero-entra hero-entra-3 mt-6 flex flex-col items-start gap-3 md:flex-row md:items-center"
-      >
+      <div class="hero-entra hero-entra-3 mt-6 flex flex-col items-start gap-3 md:flex-row md:items-center">
         <div class="flex flex-wrap gap-3">
           <span class="ficha-hero">Duración: {carrera.duracion}</span>
-          {
-            carrera.modalidadesDetalle ? (
-              carrera.modalidadesDetalle.map((detalle) => (
-                <span
-                  class="ficha-hero"
-                  style="background:var(--rojo-ucasal);border-color:transparent"
-                >
-                  {detalle}
-                </span>
-              ))
-            ) : (
+          {carrera.modalidadesDetalle ? (
+            carrera.modalidadesDetalle.map((detalle) => (
               <span
-                class="ficha-hero ficha-modalidad"
-                style={
-                  mixta
-                    ? "background:linear-gradient(90deg,var(--rojo-ucasal) 10%,var(--azul-ucasal) 90%);border-color:transparent"
-                    : `background:${cursaOnline ? "var(--azul-ucasal)" : "var(--rojo-ucasal)"};border-color:transparent`
-                }
+                class="ficha-hero"
+                style="background:var(--rojo-ucasal);border-color:transparent"
               >
-                {modalidad}
+                {detalle}
               </span>
-            )
-          }
+            ))
+          ) : (
+            <span
+              class="ficha-hero ficha-modalidad"
+              style={
+                mixta
+                  ? "background:linear-gradient(90deg,var(--rojo-ucasal) 10%,var(--azul-ucasal) 90%);border-color:transparent"
+                  : `background:${cursaOnline ? "var(--azul-ucasal)" : "var(--rojo-ucasal)"};border-color:transparent`
+              }
+            >
+              {modalidad}
+            </span>
+          )}
         </div>
       </div>
 
       <div class="hero-entra hero-entra-4 mt-10 flex flex-wrap max-lg:justify-center lg:gap-12">
         <PromocionVigente client:load />
         <div class="mt-6 lg:mt-0 lg:h-full flex lg:flex-col justify-center gap-6">
-          <a href="#contacto" class="boton-cta-hero mx-1">Quiero más información</a>
-          {
-            planEstudios && (
-              <a
-                href="#plan-de-estudios"
-                class="flex w-fit items-center justify-center rounded-[10px] border border-white/60 px-4 py-2 lg:px-6 lg:py-3 text-xs lg:text-sm font-semibold uppercase text-white transition-colors hover:bg-white/15"
-              >
-                Ver plan de estudios
-              </a>
-            )
-          }
+          <a href="#contacto" class="boton-cta-hero mx-1">
+            Quiero más información
+          </a>
+          {planEstudios && (
+            <a
+              href="#plan-de-estudios"
+              class="flex w-fit items-center justify-center rounded-[10px] border border-white/60 px-4 py-2 lg:px-6 lg:py-3 text-xs lg:text-sm font-semibold uppercase text-white transition-colors hover:bg-white/15"
+            >
+              Ver plan de estudios
+            </a>
+          )}
         </div>
       </div>
     </div>
   </section>
 
   <section id="detalle" class="bg-white py-16 md:py-20">
-    <div
-      class="contenedor grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:gap-14"
-    >
+    <div class="contenedor grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:gap-14">
       <div class="min-w-0">
         <h2 class="text-(--azul-dark-ucasal)">Sobre la carrera</h2>
-        <div class="mt-5 space-y-4 text-lg leading-8 text-slate-600">
-          {parrafos.map((parrafo) => <p>{parrafo}</p>)}
+        <div class={`mt-5 space-y-4 text-lg leading-8 text-slate-600 text-justify ${videoCarrera ? 'grid grid-cols-1 lg:grid-cols-2 gap-5' : ''}`}>
+          <div>
+            {parrafos.map((parrafo) => (
+              <p>{parrafo}</p>
+            ))}
+          </div>
+
+          {videoCarrera && (
+            <Video video={videoCarrera} nombre={carrera.nombre} />
+          )}
         </div>
 
-        {
-          carrera.orientaciones && (
-            <div class="mt-8">
-              <h3 class="text-(--azul-ucasal)">
-                Las orientaciones ofrecidas son:
-              </h3>
-              <ul class="mt-4 grid gap-2 text-slate-600 sm:grid-cols-2">
-                {carrera.orientaciones.map((orientacion) => (
-                  <li class="flex gap-2 leading-7">
-                    <span class="text-slate-400">•</span>
-                    <span>{orientacion}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        }
+        {carrera.orientaciones && (
+          <div class="mt-8">
+            <h3 class="text-(--azul-ucasal)">
+              Las orientaciones ofrecidas son:
+            </h3>
+            <ul class="mt-4 grid gap-2 text-slate-600 sm:grid-cols-2">
+              {carrera.orientaciones.map((orientacion) => (
+                <li class="flex gap-2 leading-7">
+                  <span class="text-slate-400">•</span>
+                  <span>{orientacion}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-        {
-          tarjetasCarrera?.length ? (
-            <>
-              <h3 class="mt-14 text-(--azul-ucasal)">
-                Como {carrera.titulo} te podes dedicar a
-              </h3>
-              <CardsEspeciales tarjetas={tarjetasCarrera} />
-            </>
-          ) : carrera.perfilEgresado && (
+        {tarjetasCarrera?.length ? (
+          <>
+            <h3 class="mt-14 text-(--azul-ucasal)">
+              Como {carrera.titulo} te podes dedicar a
+            </h3>
+            <CardsEspeciales tarjetas={tarjetasCarrera} />
+          </>
+        ) : (
+          carrera.perfilEgresado && (
             <>
               <h3 class="mt-14 text-(--azul-ucasal)">
                 El graduado de {carrera.nombre} podrá
@@ -319,132 +325,173 @@ const momentoIntermedio = intermedio
               </ul>
             </>
           )
-        }
-
-        {experiencias && experiencias.length > 0 && (
-          <BeneficiosEspecificos beneficios={experiencias} carrera={carrera.nombre} />
         )}
 
-        {
-          carrera.requisitosIngreso && (
-            <div class="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-6">
-              <h3 class="text-(--azul-ucasal)">Requisitos de ingreso</h3>
-              <p class="mt-3 leading-7 text-slate-600">
-                Al ser un ciclo de complementación, para inscribirte necesitás:
-              </p>
-              <ul class="mt-4 grid gap-3 text-slate-600">
-                {carrera.requisitosIngreso.map((requisito) => (
-                  <li class="flex gap-3 leading-7">
-                    <span class="mt-2.5 h-1.5 w-1.5 flex-none rounded-full bg-slate-600" />
-                    <span>{requisito}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        }
+        {experiencias && experiencias.length > 0 && (
+          <BeneficiosEspecificos
+            beneficios={experiencias}
+            carrera={carrera.nombre}
+          />
+        )}
 
-        {
-          intermedio && (
-            <div class="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-6">
-              <h3 class="text-(--azul-ucasal)">Título intermedio</h3>
-              <p class="mt-3 leading-7 text-slate-600">
-                {momentoIntermedio} intermedio de{" "}
-                <strong class="text-slate-800">{intermedio.nombre}</strong>
-                {intermedio.requisito && `, ${intermedio.requisito}`}.
-              </p>
+        {carrera.requisitosIngreso && (
+          <div class="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+            <h3 class="text-(--azul-ucasal)">Requisitos de ingreso</h3>
+            <p class="mt-3 leading-7 text-slate-600">
+              Al ser un ciclo de complementación, para inscribirte necesitás:
+            </p>
+            <ul class="mt-4 grid gap-3 text-slate-600">
+              {carrera.requisitosIngreso.map((requisito) => (
+                <li class="flex gap-3 leading-7">
+                  <span class="mt-2.5 h-1.5 w-1.5 flex-none rounded-full bg-slate-600" />
+                  <span>{requisito}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {intermedio && (
+          <div class="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+            <h3 class="text-(--azul-ucasal)">Título intermedio</h3>
+            <p class="mt-3 leading-7 text-slate-600">
+              {momentoIntermedio} intermedio de{" "}
+              <strong class="text-slate-800">{intermedio.nombre}</strong>
+              {intermedio.requisito && `, ${intermedio.requisito}`}.
+            </p>
+          </div>
+        )}
+
+        {planEstudios && (
+          <div id="plan-de-estudios" class="scroll-mt-24">
+            <h2 class="mt-14 text-(--azul-dark-ucasal)">Plan de estudios</h2>
+            {carrera.orientaciones && (
+              <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h3 class="text-lg font-bold text-(--rojo-ucasal)">
+                  Opciones de especialidad
+                </h3>
+                <ul class="mt-4 grid gap-2 text-sm leading-6 text-slate-600 sm:grid-cols-2">
+                  {carrera.orientaciones.map((orientacion) => (
+                    <li class="flex gap-2">
+                      <span class="text-slate-400">•</span>
+                      <span>{orientacion}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {/* En celular es un slider con scroll-snap: la tarjeta activa va
+                   al centro y las de los costados asoman difuminadas, se pueden
+                   tocar para traerlas. En md+ vuelve a ser la grilla de 2. El
+                   script del final marca cuál es la activa. */}
+            <div
+              class="plan-slider mt-6 md:grid md:gap-4 md:grid-cols-2"
+              data-plan-slider
+            >
+              {planEstudios.map((anio, i) => (
+                <article
+                  class="plan-carta rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  data-activa={i === 0 ? "" : undefined}
+                  aria-label={anio.semestre}
+                >
+                  <h3 class="text-lg font-bold text-(--rojo-ucasal)">
+                    {anio.semestre}
+                  </h3>
+                  <ul class="mt-4 space-y-2 text-sm leading-6 text-slate-600">
+                    {anio.materias.map((materia) => (
+                      <li class="flex gap-2">
+                        <span class="text-slate-400">•</span>
+                        <span>{materia}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {intermedio && i === anioIntermedio && (
+                    <p class="mt-5 border-t border-slate-200 pt-4 text-sm leading-6 text-slate-600">
+                      <span class="font-bold text-(--azul-ucasal)">
+                        {momentoIntermedio}:
+                      </span>{" "}
+                      {intermedio.nombre}
+                      {intermedio.requisito && `, ${intermedio.requisito}`}
+                    </p>
+                  )}
+                </article>
+              ))}
             </div>
-          )
-        }
+            {planEstudios.length > 1 && (
+              <div class="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:hidden">
+                {/* Anterior / siguiente con el nombre del año: el script
+                       actualiza el texto y los oculta en los extremos con `invisible`
+                       (no `hidden`), para que no se corran las columnas. */}
+                <button
+                  type="button"
+                  class="plan-flecha invisible justify-self-start text-sm font-bold text-(--azul-ucasal)"
+                  data-plan-anterior
+                ></button>
+                <div class="flex justify-center gap-2" data-plan-puntos>
+                  {planEstudios.map((anio, i) => (
+                    <button
+                      type="button"
+                      class="plan-punto h-2.5 w-2.5 rounded-full bg-slate-300 transition-all"
+                      aria-label={`Ver ${anio.semestre}`}
+                      aria-current={i === 0 ? "true" : undefined}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  class="plan-flecha justify-self-end text-sm font-bold text-(--azul-ucasal)"
+                  data-plan-siguiente
+                >
+                  {planEstudios[1].semestre} ›
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <!-- ──────────────────────────── Modalidades ────────────────────────────
          Solo las de ESTA carrera, y el CTA manda al formulario de arriba en vez
-         de al explorador (que no existe en esta página). -->
+         de al explorador (que no existe en esta página). Va después del plan de
+         estudios. -->
         <ModalidadesPuerta
           modosCarrera={carrera.modalidad}
-          titulo={carrera.modalidadesDetalle?.length
-            ? `Cursá ${carrera.modalidadesDetalle.map((d) => d.toLowerCase()).join(" o ")}`
-            : mixta
-            ? "Elegí cómo cursarla"
-            : cursaOnline
-              ? esHome ? "Cursá en Home" : "Cursá online"
-              : "Cursá presencial"}
+          titulo={
+            carrera.modalidadesDetalle?.length
+              ? `Cursá ${carrera.modalidadesDetalle.map((d) => d.toLowerCase()).join(" o ")}`
+              : mixta
+                ? "Elegí cómo cursarla"
+                : cursaOnline
+                  ? esHome
+                    ? "Cursá en Home"
+                    : "Cursá online"
+                  : "Cursá presencial"
+          }
           destinoCta="#contacto"
           textoCta="Consultar por esta modalidad"
           onSubPage={true}
         />
-        {
-          planEstudios && (
-            <div id="plan-de-estudios" class="scroll-mt-24">
-              <h2 class="mt-14 text-(--azul-dark-ucasal)">Plan de estudios</h2>
-              {carrera.orientaciones && (
-                <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 class="text-lg font-bold text-(--rojo-ucasal)">
-                    Opciones de especialidad
-                  </h3>
-                  <ul class="mt-4 grid gap-2 text-sm leading-6 text-slate-600 sm:grid-cols-2">
-                    {carrera.orientaciones.map((orientacion) => (
-                      <li class="flex gap-2">
-                        <span class="text-slate-400">•</span>
-                        <span>{orientacion}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div class="mt-6 grid gap-4 md:grid-cols-2">
-                {planEstudios.map((anio, i) => (
-                  <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h3 class="text-lg font-bold text-(--rojo-ucasal)">
-                      {anio.semestre}
-                    </h3>
-                    <ul class="mt-4 space-y-2 text-sm leading-6 text-slate-600">
-                      {anio.materias.map((materia) => (
-                        <li class="flex gap-2">
-                          <span class="text-slate-400">•</span>
-                          <span>{materia}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {intermedio && i === anioIntermedio && (
-                      <p class="mt-5 border-t border-slate-200 pt-4 text-sm leading-6 text-slate-600">
-                        <span class="font-bold text-(--azul-ucasal)">
-                          {momentoIntermedio}:
-                        </span>{" "}
-                        {intermedio.nombre}
-                        {intermedio.requisito && `, ${intermedio.requisito}`}
-                      </p>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </div>
-          )
-        }
 
-        {
-          carrera.habilitacionLocutor && (
-            <div class="mt-14 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-              <p class="text-xs font-bold uppercase tracking-[0.2em] text-(--rojo-ucasal)">
-                Habilitación profesional (ISER)
-              </p>
-              <h3 class="mt-2 text-(--azul-dark-ucasal)">
-                Sumá Locutor Nacional
-              </h3>
-              <p class="mt-3 leading-7 text-slate-600">
-                Mientras cursás la licenciatura podés obtener la habilitación
-                profesional de{" "}
-                <strong class="text-slate-800">Locutor Nacional</strong>,
-                otorgada por el ISER. Se cursa por la tarde y no requiere
-                inversión adicional.
-              </p>
-              <p class="mt-3 text-sm leading-6 text-slate-500">
-                No es una carrera de grado: la única condición es estar cursando
-                la Licenciatura en Comunicación, en Periodismo o en Publicidad.
-              </p>
-            </div>
-          )
-        }
+        {carrera.habilitacionLocutor && (
+          <div class="mt-14 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-(--rojo-ucasal)">
+              Habilitación profesional (ISER)
+            </p>
+            <h3 class="mt-2 text-(--azul-dark-ucasal)">
+              Sumá Locutor Nacional
+            </h3>
+            <p class="mt-3 leading-7 text-slate-600">
+              Mientras cursás la licenciatura podés obtener la habilitación
+              profesional de{" "}
+              <strong class="text-slate-800">Locutor Nacional</strong>, otorgada
+              por el ISER. Se cursa por la tarde y no requiere inversión
+              adicional.
+            </p>
+            <p class="mt-3 text-sm leading-6 text-slate-500">
+              No es una carrera de grado: la única condición es estar cursando
+              la Licenciatura en Comunicación, en Periodismo o en Publicidad.
+            </p>
+          </div>
+        )}
         <!-- Vamos a hacer que compartan el mismo fondo, el que me paso la fer me gustaba banda -->
         <div class="relative isolate min-w-0 my-6 rounded-3xl overflow-hidden">
           <div class="absolute inset-0 -z-10">
@@ -477,53 +524,51 @@ const momentoIntermedio = intermedio
         />
       </aside>
     </div>
-    {
-      carrera.codcar === 84 ||
-      carrera.codcar === 19 ||
-      carrera.codcar === 105 ||
-      carrera.codcar === 26 ||
-      carrera.sector === 13 ? (
-        <section class="flex flex-row gap-16 relative contenedor py-12">
-          <div class="text-xl flex flex-col justify-center items-center text-center">
-            <p class="text-white bg-(--rojo-ucasal) rounded-full size-8 flex justify-center items-center">
-              !
-            </p>
-            <p class="flex flex-col">
-              <span class="first-letter:text-(--rojo-ucasal)">Curso de</span>
-              <span class="first-letter:text-(--rojo-ucasal)">Ingreso</span>
-              <span class="first-letter:text-(--rojo-ucasal)">Obligatorio</span>
-            </p>
-          </div>
-          <div class="text-lg">
-            El <span class="font-bold">curso de ingreso obligatorio (CIO)</span>{" "}
-            tiene por objetivo preparar a los estudiantes para una experiencia
-            universitaria exitosa y productiva. <br />
-            {carrera.cio?.materias && (
-              <>
-                El CIO de {carrera.nombre} consta de los siguientes módulos:
-                <ul class="list-disc py-2 italic mx-8">
-                  {carrera.cio?.materias.map((modulo) => (
-                    <li>{modulo}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-            Se realizará durante el mes de Febrero y es condición necesaria para
-            el ingreso a la carrera cumplir con:
-            <ul class="list-disc mx-8 py-2">
-              <li>Contar con almenos el 80% de asistencia.</li>
-              <li>
-                Superar las instancias evaluativas que se darán durante el mes
-                de cursado.
-              </li>
-              <li>Pago del arancel del curso introductorio obligatorio.</li>
-            </ul>
-            El curso podrá cursarse en diferentes turnos, sujeto a la cantidad
-            de aspirantes y comisiones que se habiliten.
-          </div>
-        </section>
-      ) : null
-    }
+    {carrera.codcar === 84 ||
+    carrera.codcar === 19 ||
+    carrera.codcar === 105 ||
+    carrera.codcar === 26 ||
+    carrera.sector === 13 ? (
+      <section class="flex flex-row gap-16 relative contenedor py-12">
+        <div class="text-xl flex flex-col justify-center items-center text-center">
+          <p class="text-white bg-(--rojo-ucasal) rounded-full size-8 flex justify-center items-center">
+            !
+          </p>
+          <p class="flex flex-col">
+            <span class="first-letter:text-(--rojo-ucasal)">Curso de</span>
+            <span class="first-letter:text-(--rojo-ucasal)">Ingreso</span>
+            <span class="first-letter:text-(--rojo-ucasal)">Obligatorio</span>
+          </p>
+        </div>
+        <div class="text-lg">
+          El <span class="font-bold">curso de ingreso obligatorio (CIO)</span>{" "}
+          tiene por objetivo preparar a los estudiantes para una experiencia
+          universitaria exitosa y productiva. <br />
+          {carrera.cio?.materias && (
+            <>
+              El CIO de {carrera.nombre} consta de los siguientes módulos:
+              <ul class="list-disc py-2 italic mx-8">
+                {carrera.cio?.materias.map((modulo) => (
+                  <li>{modulo}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          Se realizará durante el mes de Febrero y es condición necesaria para
+          el ingreso a la carrera cumplir con:
+          <ul class="list-disc mx-8 py-2">
+            <li>Contar con almenos el 80% de asistencia.</li>
+            <li>
+              Superar las instancias evaluativas que se darán durante el mes de
+              cursado.
+            </li>
+            <li>Pago del arancel del curso introductorio obligatorio.</li>
+          </ul>
+          El curso podrá cursarse en diferentes turnos, sujeto a la cantidad de
+          aspirantes y comisiones que se habiliten.
+        </div>
+      </section>
+    ) : null}
   </section>
 
   <!-- ───────────────────────────── Beneficios ──────────────────────────── -->
@@ -534,7 +579,7 @@ const momentoIntermedio = intermedio
         <img
           src={`${base}fondos/azul.webp`}
           alt=""
-          class="sticky top-0 h-dvh w-full object-cover"
+          class="sticky top-0 h-lvh w-full object-cover"
         />
       </picture>
     </div>
@@ -559,4 +604,140 @@ const momentoIntermedio = intermedio
   .ficha-modalidad {
     text-transform: capitalize;
   }
+
+  /* Slider del plan de estudios, solo en celular. Se sale del padding del
+     `.contenedor` (25px) para que las tarjetas vecinas asomen hasta el borde
+     de la pantalla, y la máscara las difumina hacia afuera. */
+  @media (max-width: 767px) {
+    .plan-slider {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-inline: -25px;
+      padding: 0.5rem 14vw 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(
+        to right,
+        rgb(0 0 0 / 0.25),
+        #000 9%,
+        #000 91%,
+        rgb(0 0 0 / 0.25)
+      );
+    }
+
+    .plan-slider::-webkit-scrollbar {
+      display: none;
+    }
+
+    .plan-carta {
+      flex: 0 0 72vw;
+      scroll-snap-align: center;
+      cursor: pointer;
+      opacity: 0.7;
+      transform: scale(0.92);
+      transition:
+        opacity 250ms ease,
+        transform 250ms ease;
+    }
+
+    .plan-carta[data-activa] {
+      cursor: auto;
+      opacity: 1;
+      transform: none;
+    }
+
+    .plan-punto[aria-current="true"] {
+      width: 1.5rem;
+      background: var(--rojo-ucasal);
+    }
+  }
 </style>
+
+<script>
+  // Marca la tarjeta del plan que quedó al centro del slider (celular) y deja
+  // traer las de los costados con un toque, o con los puntos de abajo.
+  const slider = document.querySelector<HTMLElement>("[data-plan-slider]");
+  if (slider) {
+    const cartas = Array.from(
+      slider.querySelectorAll<HTMLElement>(".plan-carta"),
+    );
+    const puntos = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-plan-puntos] button"),
+    );
+
+    const anterior = document.querySelector<HTMLButtonElement>(
+      "[data-plan-anterior]",
+    );
+    const siguiente = document.querySelector<HTMLButtonElement>(
+      "[data-plan-siguiente]",
+    );
+    const nombre = (i: number) => cartas[i]?.getAttribute("aria-label") ?? "";
+
+    const centrar = (i: number) => {
+      const carta = cartas[i];
+      if (!carta) return;
+      slider.scrollTo({
+        left: carta.offsetLeft - (slider.clientWidth - carta.offsetWidth) / 2,
+        behavior: "smooth",
+      });
+    };
+
+    let activa = 0;
+    const marcar = () => {
+      const centro = slider.scrollLeft + slider.clientWidth / 2;
+      let mejor = 0;
+      let distancia = Infinity;
+      cartas.forEach((carta, i) => {
+        const d = Math.abs(carta.offsetLeft + carta.offsetWidth / 2 - centro);
+        if (d < distancia) {
+          distancia = d;
+          mejor = i;
+        }
+      });
+      if (mejor === activa) return;
+      cartas[activa]?.removeAttribute("data-activa");
+      puntos[activa]?.removeAttribute("aria-current");
+      activa = mejor;
+      cartas[activa].setAttribute("data-activa", "");
+      puntos[activa]?.setAttribute("aria-current", "true");
+      if (anterior) {
+        anterior.classList.toggle("invisible", activa === 0);
+        anterior.textContent = `‹ ${nombre(activa - 1)}`;
+      }
+      if (siguiente) {
+        siguiente.classList.toggle("invisible", activa === cartas.length - 1);
+        siguiente.textContent = `${nombre(activa + 1)} ›`;
+      }
+    };
+
+    let pendiente = false;
+    slider.addEventListener(
+      "scroll",
+      () => {
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(() => {
+          pendiente = false;
+          marcar();
+        });
+      },
+      { passive: true },
+    );
+
+    cartas.forEach((carta, i) =>
+      carta.addEventListener("click", () => {
+        if (i !== activa && matchMedia("(max-width: 767px)").matches)
+          centrar(i);
+      }),
+    );
+    puntos.forEach((punto, i) =>
+      punto.addEventListener("click", () => centrar(i)),
+    );
+    anterior?.addEventListener("click", () => centrar(activa - 1));
+    siguiente?.addEventListener("click", () => centrar(activa + 1));
+  }
+</script>

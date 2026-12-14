@@ -1,0 +1,20 @@
+---
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+const base = import.meta.env.BASE_URL;
+const { video, nombre } = Astro.props;
+const portadaExiste = existsSync(join(process.cwd(), "public", "videos", "portada", `${video}.webp`));
+---
+
+<div class="aspect-square w-full max-w-md overflow-hidden rounded-3xl flex justify-center">
+  <video
+    src={`${base}videos/${video}.webm`}
+    class="size-90 rounded-2xl object-cover"
+    poster={portadaExiste ? `${base}videos/portada/${video}.webp` : undefined}
+    controls
+    playsinline
+    preload="metadata"
+    aria-label={`Video de ${nombre}`}
+  ></video>
+</div>

@@ -88,10 +88,10 @@ const modalidades = todasLasModalidades.filter(
 );
 ---
 
-<section id="modalidades" class="seccion-snap max-sm:-mb-40 xl:-my-16 flex-col">
-  <h2 class="text-3xl font-bold text-center my-8">{titulo}</h2>
+<section id="modalidades" class="puerta-seccion seccion-snap xl:-mt-8 flex-col">
+  <h2 class="text-3xl font-bold text-center max-sm:my-8 xl:mb-8">{titulo}</h2>
   <div class={`${!onSubPage ? 'contenedor' : ''} mx-auto flex-1 w-full flex flex-col min-h-0`}>
-    <div class="flex max-md:flex-col flex-1  min-h-0 overflow-hidden pb-8">
+    <div class="puerta-area flex max-md:flex-col flex-1 min-h-0 overflow-hidden pb-8">
       {
         modalidades.map((modalidad, i) => (
           <article
@@ -164,6 +164,31 @@ const modalidades = todasLasModalidades.filter(
 </section>
 
 <style>
+  /* Menos de 1024px no hay snap, así que la sección no necesita medir una
+     pantalla. Con `100dvh` cambiaba de alto cada vez que el navegador del
+     celular ocultaba o mostraba la barra de direcciones, y todo lo de abajo
+     pegaba un salto mientras se scrolleaba. Ahora el alto lo da el área de
+     las puertas, con `svh`, que no cambia con la barra. Esto también reemplaza
+     el `-mb-40` que tenía antes: el explorador de carreras quedaba debajo. */
+  @media (max-width: 1023px) {
+    .puerta-seccion {
+      min-height: 0;
+    }
+    .puerta-area {
+      flex: none;
+      height: min(85svh, 44rem);
+    }
+    /* Una sola puerta (detalle de una carrera que se cursa de un solo modo):
+       no hay nada que desplegar, así que alcanza con menos alto. */
+    .puerta-area:has(> .puerta-panel:only-child) {
+      height: min(60svh, 30rem);
+    }
+  }
+  /* Con una sola puerta, el flex-grow de 0.8 la dejaba ocupando el 80% del
+     área y quedaba un hueco abajo. */
+  .puerta-area > .puerta-panel:only-child {
+    flex-grow: 1;
+  }
   .puerta-panel {
     flex-grow: 0.5;
     flex-basis: 0;
@@ -173,9 +198,9 @@ const modalidades = todasLasModalidades.filter(
     }
   }
   .puerta-panel[data-active="true"] {
-    flex-grow: 0.8;
+    flex-grow: 1.2;
     @media (min-width: 640px) {
-      flex-grow: 2;
+      flex-grow: 2.2;
     }
   }
   .puerta-colapsado {

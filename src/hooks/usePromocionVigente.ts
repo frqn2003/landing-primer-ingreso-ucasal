@@ -11,6 +11,12 @@ interface UsePromocionVigenteReturn {
     /** Días que le quedan a esa promoción (0 si vence hoy). */
     dias: number
     /**
+     * True si la promoción vence hoy (mismo día calendario del visitante),
+     * para avisar "¡Últimas horas!". No sale de `dias`: con un vencimiento a
+     * las 23:59, a la mañana `dias` todavía da 1.
+     */
+    venceHoy: boolean
+    /**
      * False hasta que hidrata. La vigencia depende de la fecha del visitante,
      * así que en el HTML del build no se puede decidir: los componentes que
      * usan el hook no dibujan la promoción hasta que esto es true, y así no hay
@@ -48,7 +54,7 @@ export function usePromocionVigente(): UsePromocionVigenteReturn {
         }
     }, [])
 
-    if (!ahora) return { promocion: null, dias: 0, montado: false }
+    if (!ahora) return { promocion: null, dias: 0, venceHoy: false, montado: false }
 
     const promocion = promociones.find(
         (p) => ahora >= new Date(p.fecha_inicio) && ahora <= new Date(p.fecha_fin),
@@ -58,5 +64,8 @@ export function usePromocionVigente(): UsePromocionVigenteReturn {
         ? Math.max(0, Math.ceil((new Date(promocion.fecha_fin).getTime() - ahora.getTime()) / 86_400_000))
         : 0
 
-    return { promocion, dias, montado: true }
+    const venceHoy = !!promocion &&
+        new Date(promocion.fecha_fin).toDateString() === ahora.toDateString()
+
+    return { promocion, dias, venceHoy, montado: true }
 }

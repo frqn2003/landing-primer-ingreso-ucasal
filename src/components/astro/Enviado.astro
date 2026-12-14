@@ -23,7 +23,8 @@ import {
   URL_HOME,
   type CarreraInscripcion,
 } from "../../lib/inscripcion";
-
+import Video from "./Video.astro";
+const VideoPlataforma = "plataforma"
 interface Props {
   /** La carrera desde la que se envió el formulario, si la ruta la conoce. */
   carrera?: CarreraInscripcion;
@@ -165,8 +166,7 @@ const iconos: Record<string, string[]> = {
           ¡Gracias<span id="gracias-nombre"></span>!
         </h1>
         <p class="text-lg">
-          Recibimos tu solicitud correctamente. Pronto se te enviará información
-          por <span class="lowercase">mail</span> y un asesor se comunicará con vos.
+          <span class="font-bold"> Te enviamos un mail con toda la información de tu carrera.</span> <br> Pronto un asesor te contactará para informarte sobre aranceles y medios de pago.
         </p>
       </div>
 
@@ -202,7 +202,10 @@ const iconos: Record<string, string[]> = {
         )
       }
     </div>
-
+    <div class="flex justify-center items-center gap-6 flex-col my-4 md:-mb-6">
+      <h4 class="text-3xl xl:text-[2.25rem] font-extrabold text-center">¡Conocé tu plataforma!</h4>
+      <Video video={VideoPlataforma} nombre = {"Video de la Plataforma"}/>
+    </div>
     {/* Redes sociales */}
     <div
       class="flex flex-col items-center gap-3"

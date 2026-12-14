@@ -390,7 +390,17 @@ export default function Form({ carreras, codcarInicial, onSubPage, urlEnviado, m
                         console.error('Error enviando el formulario:', e)
                     }
 
-                        ; (window as any).dataLayer?.push({ event: 'form_enviado_pedidoinfo', form_id: 'pedidoinfo' })
+                    /* `modo` y `codcar` viajan como parámetros del evento para
+                       que GA4 pueda abrir las conversiones por modalidad y por
+                       carrera: la landing presencial ofrece modo 1 y 7 en la
+                       misma página, y sin esto no se distinguen. En GTM se
+                       leen con variables de capa de datos `modo` y `codcar`. */
+                    ; (window as any).dataLayer?.push({
+                        event: 'form_enviado_pedidoinfo',
+                        form_id: 'pedidoinfo',
+                        modo: modoEnviado,
+                        codcar: String(carreraSeleccionadaLocal?.codcar ?? codcar ?? ''),
+                    })
                     onSubPage ? clarityEvent('formulario-enviado-especifica') : clarityEvent('formulario-enviado-general')
                     clarityEvent('formulario-enviado')
                     clarityUpgrade('conversion-formulario')

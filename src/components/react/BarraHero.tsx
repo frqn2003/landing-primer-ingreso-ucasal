@@ -178,13 +178,13 @@ function DatoEscribiendo({ datos }: { datos: Dato[] }) {
 export default function BarraHero({
     datos = DATOS_POR_DEFECTO,
 }: Props) {
-    const { promocion } = usePromocionVigente();
+    const { promocion, venceHoy } = usePromocionVigente();
     const escritorio = useMediaQuery(CONSULTA_ESCRITORIO);
 
     return (
         <div className="w-full max-w-full sm:max-w-6xl">
             <div className="flex flex-col md:flex-row items-stretch gap-2 sm:gap-12">
-                {promocion && <CeldaPromocion promocion={promocion} />}
+                {promocion && <CeldaPromocion promocion={promocion} venceHoy={venceHoy} />}
 
                 <div className="flex min-w-0 flex-1 items-center rounded-xl ring-2 ring-white bg-white/10 backdrop-blur-xl px-3 py-2.5 text-white">
                     {escritorio ? (

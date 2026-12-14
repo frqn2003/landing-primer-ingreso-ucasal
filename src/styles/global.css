@@ -46,8 +46,14 @@ html.snap-off {
   /* min-height y no height: con alto fijo, cualquier sección más alta que la
      pantalla se desborda con overflow visible y se dibuja ENCIMA de la
      siguiente. Pasaba en mobile con #carreras (+121px), #sedes (+127px) y
-     #contacto (+455px). Con min-height la sección crece y nada se solapa. */
-  min-height: 100dvh;
+     #contacto (+455px). Con min-height la sección crece y nada se solapa.
+
+     En celular, `svh` y no `dvh`: `dvh` cambia cada vez que el navegador
+     oculta o muestra la barra de direcciones, así que todas las secciones de
+     arriba cambiaban de alto mientras se scrolleaba y la página pegaba saltos.
+     `svh` (alto con la barra visible) queda fijo. En desktop no hay barra que
+     se esconda y sigue siendo `dvh`. */
+  min-height: 100svh;
   display: flex;
   
   scroll-snap-align: start;
@@ -73,8 +79,11 @@ html.snap-off {
   padding-top: 0;
   /* El contenido del hero se posiciona en absolute contra este alto, así que
      acá sí hace falta que sea definido en todos los tamaños. Nunca crece: es
-     una foto a sangre. */
-  height: 100dvh;
+     una foto a sangre. En celular `svh`, por lo mismo que `.seccion-snap`. */
+  height: 100svh;
+  @media (min-width: 1024px) {
+    height: 100dvh;
+  }
 }
 
 [data-scroll-libre] {

@@ -11,10 +11,10 @@ import Financiacion from "./Financiacion.astro";
 const carreras = paraFormulario(carrerasLanding);
 ---
 
-<!-- min-h-dvh y no h-dvh: el formulario y las formas de pago son más altos
+<!-- min-h-svh y no h-dvh: el formulario y las formas de pago son más altos
      que la pantalla en mobile, y con alto fijo el sobrante (+455px) se dibujaba
      encima de Testimonios. Está en la zona de scroll libre, así que puede crecer. -->
-<section id="contacto" class="flex justify-center items-center relative min-h-dvh py-16" aria-labelledby="contacto-titulo">
+<section id="contacto" class="flex justify-center items-center relative min-h-svh py-16" aria-labelledby="contacto-titulo">
     <div
         class="contenedor grid w-full h-full justify-center items-center gap-10 lg:grid-cols-[1fr_minmax(0,42rem)] lg:gap-14 relative z-20"
     >
